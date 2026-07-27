@@ -5,6 +5,12 @@ import { contentItems, contentRevisions } from "@/db/schema";
 import { ensureEditorAccess } from "@/lib/authz";
 import { exams, guides, labs, problems } from "@/lib/catalog";
 
+export const dynamic = "force-dynamic";
+
+const noStoreHeaders = {
+  "Cache-Control": "private, no-store, max-age=0",
+};
+
 async function requireEditor() {
   const user = await getChatGPTUser();
   if (!user) return null;
@@ -108,16 +114,24 @@ async function addRevision(id: string, email: string) {
 
 export async function GET() {
   const editor = await requireEditor();
-  if (!editor) return Response.json({ error: "Editor access required" }, { status: 403 });
+  if (!editor) {
+    return Response.json(
+      { error: "Editor access required" },
+      { status: 403, headers: noStoreHeaders },
+    );
+  }
   try {
     const items = await getDb()
       .select()
       .from(contentItems)
       .orderBy(desc(contentItems.updatedAt))
       .limit(250);
-    return Response.json({ items });
+    return Response.json({ items }, { headers: noStoreHeaders });
   } catch {
-    return Response.json({ error: "Content storage is unavailable" }, { status: 503 });
+    return Response.json(
+      { error: "Content storage is unavailable" },
+      { status: 503, headers: noStoreHeaders },
+    );
   }
 }
 

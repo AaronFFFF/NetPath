@@ -22,7 +22,7 @@ export function AdminEditor() {
   });
 
   async function refresh() {
-    const response = await fetch("/api/admin/content");
+    const response = await fetch("/api/admin/content", { cache: "no-store" });
     const data = (await response.json()) as {
       items?: ContentItem[];
       error?: string;
@@ -33,7 +33,7 @@ export function AdminEditor() {
 
   useEffect(() => {
     let cancelled = false;
-    void fetch("/api/admin/content")
+    void fetch("/api/admin/content", { cache: "no-store" })
       .then(async (response) => {
         const data = (await response.json()) as {
           items?: ContentItem[];
@@ -62,7 +62,7 @@ export function AdminEditor() {
     const data = (await response.json()) as { imported?: number; error?: string };
     setMessage(
       response.ok
-        ? `${data.imported} starter items are ready for review.`
+        ? `${data.imported} starter records are available in the library.`
         : data.error ?? "Import failed.",
     );
     if (response.ok) await refresh();

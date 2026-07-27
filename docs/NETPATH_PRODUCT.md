@@ -170,6 +170,7 @@ Persistence:
 - Cloudflare D1 stores profiles, roles, progress, submissions, attempts, content, and revisions.
 - Browser storage is reserved for non-authoritative device-local preferences.
 - R2 is not required in v1 because learners paste text evidence instead of uploading files.
+- Authenticated D1 API reads must be dynamic and use private `no-store` caching so an editor or learner immediately sees the result of a write.
 
 ## 6. Content Taxonomy
 
