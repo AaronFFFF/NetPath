@@ -26,8 +26,7 @@ export function ProblemSolver({
       body: JSON.stringify({
         itemType: "problem",
         itemSlug: problem.slug,
-        status: correct ? "mastered" : "attempted",
-        score: correct ? 100 : 0,
+        answerIndex: selected,
       }),
     }).catch(() => undefined);
   }

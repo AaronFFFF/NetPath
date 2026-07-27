@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { getDomain, labs } from "@/lib/catalog";
+import { loadPublishedCatalog } from "@/lib/public-content";
 
 export const metadata: Metadata = {
   title: "Hands-on labs",
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
     "Guided Packet Tracer and real-device networking labs with pasted-output verification.",
 };
 
-export default function LabsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function LabsPage() {
+  const visibleLabs = await loadPublishedCatalog("lab", labs);
   return (
     <main className="page-shell labs-page">
       <section className="page-hero compact">
@@ -33,7 +37,7 @@ export default function LabsPage() {
       </section>
 
       <div className="lab-grid">
-        {labs.map((lab, index) => {
+        {visibleLabs.map((lab, index) => {
           const domain = getDomain(lab.domain);
           return (
             <Link href={`/labs/${lab.slug}`} className="lab-card" key={lab.slug}>

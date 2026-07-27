@@ -1,50 +1,61 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bi } from "@/components/Bi";
 import { domains, exams } from "@/lib/catalog";
+import { loadPublishedCatalog } from "@/lib/public-content";
 
 export const metadata: Metadata = {
   title: "Mock exams",
   description:
-    "Blueprint-weighted timed CCNA mock exams with domain readiness feedback.",
+    "Blueprint-weighted timed CCNA mock exams with per-domain readiness feedback.",
 };
 
-export default function ExamPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ExamPage() {
+  const visibleExams = await loadPublishedCatalog("exam", exams);
+
   return (
     <main className="page-shell exam-page">
       <section className="page-hero compact">
         <div>
-          <span className="kicker"><Bi en="MEASURE, THEN FOCUS" zh="先評估，再集中溫習" /></span>
-          <h1><Bi en="Know when you are ready." zh="清楚知道何時準備好。" /></h1>
+          <span className="kicker">MEASURE, THEN FOCUS</span>
+          <h1>Know what to study next.</h1>
           <p>
-            <Bi
-              en="Timed mock exams follow the six-domain blueprint, then turn your weak objectives into a focused study queue."
-              zh="限時模擬試依照六大範疇考綱，再把較弱目標轉化為集中溫習清單。"
-            />
+            Each timed mock exam follows the six-domain CCNA blueprint. Your
+            result identifies weak domains and links directly to the relevant
+            guides.
           </p>
         </div>
-        <div className="readiness-gauge">
-          <span>72%</span>
-          <small><Bi en="Sample readiness" zh="示例準備度" /></small>
+        <div className="exam-principle">
+          <strong>6</strong>
+          <span>weighted domains</span>
+          <small>No invented readiness score</small>
         </div>
       </section>
 
       <section className="exam-cards">
-        {exams.map((exam, index) => (
+        {visibleExams.map((exam, index) => (
           <article key={exam.slug} className={index === 2 ? "featured" : ""}>
             <header>
               <span>0{index + 1}</span>
-              <span className="pill pill-medium"><Bi en={exam.level} zh={exam.levelZh} /></span>
+              <span className="pill pill-medium">{exam.level}</span>
             </header>
-            <h2><Bi en={exam.title} zh={exam.titleZh} /></h2>
-            <p><Bi en={exam.description} zh={exam.descriptionZh} /></p>
+            <h2>{exam.title}</h2>
+            <p>{exam.description}</p>
             <div className="exam-meta">
-              <div><strong>{exam.questions}</strong><span><Bi en="Questions" zh="題目" /></span></div>
-              <div><strong>{exam.minutes}</strong><span><Bi en="Minutes" zh="分鐘" /></span></div>
-              <div><strong>6</strong><span><Bi en="Domains" zh="範疇" /></span></div>
+              <div><strong>{exam.questions}</strong><span>Questions</span></div>
+              <div><strong>{exam.minutes}</strong><span>Minutes</span></div>
+              <div><strong>{domains.length}</strong><span>Domains</span></div>
             </div>
-            <Link href={`/exam/${exam.slug}`} className={index === 2 ? "button button-primary" : "button button-outline"}>
-              <Bi en="Start exam" zh="開始考試" /> →
+            <Link
+              href={`/exam/${exam.slug}`}
+              className={
+                index === 2
+                  ? "button button-primary"
+                  : "button button-outline"
+              }
+            >
+              Start exam →
             </Link>
           </article>
         ))}
@@ -52,14 +63,21 @@ export default function ExamPage() {
 
       <section className="exam-blueprint">
         <div>
-          <span className="kicker"><Bi en="WEIGHTED TO THE BLUEPRINT" zh="依照考綱比重" /></span>
-          <h2><Bi en="Practise in the same proportions you need." zh="按你所需的相同比例練習。" /></h2>
+          <span className="kicker">WEIGHTED TO THE BLUEPRINT</span>
+          <h2>Practise in the proportions you need.</h2>
         </div>
         <div className="weight-bars">
           {domains.map((domain) => (
             <div key={domain.id}>
-              <span><Bi en={domain.title} zh={domain.titleZh} /></span>
-              <i><b style={{ width: `${domain.weight * 4}%`, background: domain.color }} /></i>
+              <span>{domain.title}</span>
+              <i>
+                <b
+                  style={{
+                    width: `${domain.weight * 4}%`,
+                    background: domain.color,
+                  }}
+                />
+              </i>
               <strong>{domain.weight}%</strong>
             </div>
           ))}

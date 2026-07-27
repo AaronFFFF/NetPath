@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { getDomain, getGuide, guides, labs, problems } from "@/lib/catalog";
+import { getGuideExample } from "@/lib/guide-examples";
+import { loadPublishedCatalog, loadPublishedItem } from "@/lib/public-content";
 
 type GuideSource = {
   label: string;
@@ -71,6 +73,8 @@ export function generateStaticParams() {
   return guides.map((guide) => ({ slug: guide.slug }));
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
 }: {
@@ -87,15 +91,21 @@ export default async function GuidePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const guide = getGuide(slug);
+  const [guide, visibleGuides, visibleProblems, visibleLabs] = await Promise.all([
+    loadPublishedItem("guide", slug, guides),
+    loadPublishedCatalog("guide", guides),
+    loadPublishedCatalog("problem", problems),
+    loadPublishedCatalog("lab", labs),
+  ]);
   if (!guide) notFound();
   const domain = getDomain(guide.domain);
-  const linkedProblems = problems.filter((problem) => problem.guideSlug === guide.slug);
-  const linkedLabs = labs.filter((lab) => lab.guideSlug === guide.slug);
-  const guideIndex = guides.findIndex((item) => item.slug === guide.slug);
-  const prerequisite = guideIndex > 0 ? guides[Math.max(0, guideIndex - 1)] : null;
-  const nextGuide = guides[guideIndex + 1];
+  const linkedProblems = visibleProblems.filter((problem) => problem.guideSlug === guide.slug);
+  const linkedLabs = visibleLabs.filter((lab) => lab.guideSlug === guide.slug);
+  const guideIndex = visibleGuides.findIndex((item) => item.slug === guide.slug);
+  const prerequisite = guideIndex > 0 ? visibleGuides[Math.max(0, guideIndex - 1)] : null;
+  const nextGuide = visibleGuides[guideIndex + 1];
   const sources = domainSources[guide.domain] ?? [blueprintSource];
+  const example = getGuideExample(guide.slug);
 
   return (
     <main className="guide-page">
@@ -189,26 +199,24 @@ export default async function GuidePage({
             <span className="article-number">03</span>
             <div>
               <span className="kicker"><Bi en="WORKED EXAMPLE" zh="逐步例子" /></span>
-              <h2><Bi en="Observe, decide, verify" zh="觀察、決策、驗證" /></h2>
+              <h2>{example.title}</h2>
               <div className="worked-example">
+                <p className="example-context">{example.context}</p>
                 <div className="example-topology">
-                  <span>CLIENT</span><i>→</i><span>SW1</span><i>→</i><span>R1</span><i>→</i><span>SERVER</span>
+                  {example.path.map((node, index) => (
+                    <span className="example-path-node" key={node}>
+                      <b>{node}</b>
+                      {index < example.path.length - 1 && <i>→</i>}
+                    </span>
+                  ))}
                 </div>
-                {guide.facts.map((fact, index) => (
-                  <div className="example-step" key={fact.heading}>
-                    <span>{index + 1}</span>
-                    <div>
-                      <strong><Bi en={index === 0 ? "Observe" : index === 1 ? "Decide" : "Verify"} zh={index === 0 ? "觀察" : index === 1 ? "決策" : "驗證"} /></strong>
-                      <p><Bi en={fact.body} zh={fact.bodyZh} /></p>
-                    </div>
-                  </div>
-                ))}
-                <pre><code>{`R1# show ip interface brief
-Interface              IP-Address      OK? Method Status   Protocol
-GigabitEthernet0/0     10.10.0.1       YES manual up       up
-
-R1# show ip route
-Gateway of last resort is 10.10.0.2 to network 0.0.0.0`}</code></pre>
+                <pre aria-label="Illustrative verification evidence">
+                  <code>{example.evidence}</code>
+                </pre>
+                <div className="example-takeaway">
+                  <strong>What the evidence proves</strong>
+                  <p>{example.takeaway}</p>
+                </div>
               </div>
             </div>
           </section>

@@ -28,27 +28,27 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase,
     title: {
-      default: "NetPath — Master networks one challenge at a time",
+      default: "NetPath — Learn networking one challenge at a time",
       template: "%s | NetPath",
     },
     description:
-      "A bilingual networking learning platform with guided lessons, problems, hands-on labs, mock exams, and challenges.",
+      "Beginner-friendly networking lessons, classified problems, hands-on labs, and blueprint-weighted CCNA mock exams.",
     icons: {
       icon: "/favicon.svg",
       shortcut: "/favicon.svg",
     },
     openGraph: {
-      title: "NetPath — Master networks one challenge at a time",
+      title: "NetPath — Learn networking one challenge at a time",
       description:
-        "Learn, lab, practice, and prepare for Cisco certification paths with guided bilingual challenges.",
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: "NetPath" }],
+        "Learn networking from first principles, practise with classified problems, and verify your skills in hands-on labs.",
+      images: [{ url: "/og-1200.jpg", width: 1200, height: 630, alt: "NetPath" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "NetPath — Master networks one challenge at a time",
+      title: "NetPath — Learn networking one challenge at a time",
       description:
-        "Learn, lab, practice, and prepare with guided bilingual networking challenges.",
-      images: ["/og.png"],
+        "Beginner-friendly networking lessons, problems, labs, and CCNA mock exams.",
+      images: ["/og-1200.jpg"],
     },
   };
 }

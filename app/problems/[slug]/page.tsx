@@ -3,11 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { ProblemSolver } from "@/components/ProblemSolver";
-import { getGuide, getProblem, problems } from "@/lib/catalog";
+import { getProblem, problems } from "@/lib/catalog";
+import { guides } from "@/lib/catalog";
+import { loadPublishedItem } from "@/lib/public-content";
 
 export function generateStaticParams() {
   return problems.map((problem) => ({ slug: problem.slug }));
 }
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -24,9 +28,9 @@ export default async function ProblemPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const problem = getProblem(slug);
+  const problem = await loadPublishedItem("problem", slug, problems);
   if (!problem) notFound();
-  const guide = getGuide(problem.guideSlug);
+  const guide = await loadPublishedItem("guide", problem.guideSlug, guides);
   if (!guide) notFound();
 
   return (

@@ -7,14 +7,21 @@ import {
   guides,
   problems,
 } from "@/lib/catalog";
+import { loadPublishedCatalog } from "@/lib/public-content";
 
 export const metadata: Metadata = {
   title: "Learn networking",
   description:
-    "Follow beginner-friendly bilingual networking paths from CCNA toward CCNP and CCIE.",
+    "Follow a beginner-friendly networking path from CCNA foundations toward professional and expert study.",
 };
 
-export default function LearnPage() {
+export const dynamic = "force-dynamic";
+
+export default async function LearnPage() {
+  const [visibleGuides, visibleProblems] = await Promise.all([
+    loadPublishedCatalog("guide", guides),
+    loadPublishedCatalog("problem", problems),
+  ]);
   return (
     <main className="page-shell learn-page">
       <section className="page-hero compact">
@@ -38,6 +45,27 @@ export default function LearnPage() {
             <div key={number}><span>{number}</span><strong><Bi en={en} zh={zh} /></strong></div>
           ))}
         </div>
+      </section>
+
+      <section className="beginner-launchpad" aria-labelledby="beginner-start">
+        <div>
+          <span className="kicker">START HERE — NO EXPERIENCE REQUIRED</span>
+          <h2 id="beginner-start">Your zero-to-hero learning order</h2>
+          <p>
+            Begin with vocabulary and packet movement. Then add addressing,
+            switching, routing, services, security, and automation in that
+            order. Each stage depends on the mental model built before it.
+          </p>
+          <Link href="/learn/glossary" className="button button-primary">
+            Open networking vocabulary →
+          </Link>
+        </div>
+        <ol>
+          <li><span>01</span><strong>Words and packet flow</strong><small>Learn device, frame, packet, address, subnet, and gateway.</small></li>
+          <li><span>02</span><strong>Local networks</strong><small>Understand Ethernet, switching, VLANs, and wireless access.</small></li>
+          <li><span>03</span><strong>Networks talking to networks</strong><small>Build IPv4/IPv6 addressing, routing tables, static routes, and OSPF.</small></li>
+          <li><span>04</span><strong>Operate and protect</strong><small>Add DHCP, DNS, NAT, monitoring, secure access, ACLs, and automation.</small></li>
+        </ol>
       </section>
 
       <section className="track-picker">
@@ -65,7 +93,7 @@ export default function LearnPage() {
           </div>
           <p>
             <Bi
-              en="24 guides mapped to the six current exam domains. Each guide links to three classified problems."
+              en={`${visibleGuides.length} guides mapped to the six current exam domains. Each guide links to classified recall, analysis, configuration, verification, or troubleshooting problems.`}
               zh="24 份指南對應六個目前考試範疇。每份指南連結三道分類題目。"
             />
           </p>
@@ -73,7 +101,7 @@ export default function LearnPage() {
 
         <div className="curriculum-domains">
           {domains.map((domain) => {
-            const domainGuides = guides.filter((guide) => guide.domain === domain.id);
+            const domainGuides = visibleGuides.filter((guide) => guide.domain === domain.id);
             return (
               <article className="domain-block" key={domain.id}>
                 <header>
@@ -86,7 +114,7 @@ export default function LearnPage() {
                 </header>
                 <div className="guide-list">
                   {domainGuides.map((guide, index) => {
-                    const linkedProblems = problems.filter((problem) => problem.guideSlug === guide.slug);
+                    const linkedProblems = visibleProblems.filter((problem) => problem.guideSlug === guide.slug);
                     return (
                       <Link href={`/learn/${guide.slug}`} key={guide.slug}>
                         <span className="guide-order">{String(index + 1).padStart(2, "0")}</span>

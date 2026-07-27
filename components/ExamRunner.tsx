@@ -1,25 +1,32 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Problem } from "@/lib/catalog";
-import { Bi } from "./Bi";
+import Link from "next/link";
+import type { Domain, Problem } from "@/lib/catalog";
+import { scoreExam } from "@/lib/exam";
 
 export function ExamRunner({
+  examSlug,
   title,
-  titleZh,
   minutes,
   problems,
+  domains,
 }: {
+  examSlug: string;
   title: string;
-  titleZh: string;
   minutes: number;
   problems: Problem[];
+  domains: Domain[];
 }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [remaining, setRemaining] = useState(minutes * 60);
   const [finished, setFinished] = useState(false);
   const current = problems[index];
+  const result = useMemo(
+    () => scoreExam(problems, answers, domains),
+    [answers, domains, problems],
+  );
 
   useEffect(() => {
     if (finished) return;
@@ -36,32 +43,53 @@ export function ExamRunner({
     return () => window.clearInterval(timer);
   }, [finished]);
 
-  const score = useMemo(
-    () =>
-      problems.reduce(
-        (total, problem) =>
-          total + (answers[problem.slug] === problem.answerIndex ? 1 : 0),
-        0,
-      ),
-    [answers, problems],
-  );
+  useEffect(() => {
+    if (!finished) return;
+    void fetch("/api/exam-attempts", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        examSlug,
+        answers,
+        elapsedSeconds: minutes * 60 - remaining,
+      }),
+    }).catch(() => undefined);
+  }, [answers, examSlug, finished, minutes, remaining]);
 
   if (finished) {
-    const percent = Math.round((score / problems.length) * 100);
     return (
       <div className="exam-result">
-        <span className="result-orbit">{percent}%</span>
-        <span className="kicker"><Bi en="ATTEMPT COMPLETE" zh="測驗完成" /></span>
-        <h1><Bi en={title} zh={titleZh} /></h1>
+        <span className="result-orbit">{result.percent}%</span>
+        <span className="kicker">ATTEMPT COMPLETE</span>
+        <h1>{title}</h1>
         <p>
-          <Bi
-            en={`You answered ${score} of ${problems.length} questions correctly. Review weak domains before your next attempt.`}
-            zh={`你在 ${problems.length} 題中答對 ${score} 題。下次作答前，請先重溫較弱範疇。`}
-          />
+          You answered {result.correct} of {problems.length} questions
+          correctly in {Math.ceil((minutes * 60 - remaining) / 60)} minutes.
         </p>
+        <div className="exam-domain-results">
+          {result.domainResults.map((domain) => (
+            <div key={domain.id}>
+              <span>{domain.title}</span>
+              <strong>{domain.percent}%</strong>
+              <small>{domain.correct} / {domain.total} correct</small>
+            </div>
+          ))}
+        </div>
+        {result.weakProblems.length > 0 && (
+          <div className="exam-review">
+            <h2>Recommended review</h2>
+            <p>Study these objectives before your next attempt.</p>
+            {result.weakProblems.map((problem) => (
+              <Link href={`/learn/${problem.guideSlug}`} key={problem.slug}>
+                <span>{problem.topicCode}</span>
+                <strong>{problem.title}</strong>
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="result-actions">
-          <a href="/exam" className="button button-ghost"><Bi en="Exam center" zh="考試中心" /></a>
-          <a href="/learn" className="button button-primary"><Bi en="Review the curriculum" zh="重溫課程" /> →</a>
+          <Link href="/exam" className="button button-ghost">Exam center</Link>
+          <Link href="/learn" className="button button-primary">Review the curriculum →</Link>
         </div>
       </div>
     );
@@ -71,24 +99,27 @@ export function ExamRunner({
     <div className="exam-runner">
       <header>
         <div>
-          <small><Bi en="TIMED MOCK EXAM" zh="限時模擬考試" /></small>
-          <strong><Bi en={title} zh={titleZh} /></strong>
+          <small>TIMED MOCK EXAM</small>
+          <strong>{title}</strong>
         </div>
         <div className="exam-progress">
           <span>{index + 1} / {problems.length}</span>
           <i><b style={{ width: `${((index + 1) / problems.length) * 100}%` }} /></i>
         </div>
-        <time>{String(Math.floor(remaining / 60)).padStart(2, "0")}:{String(remaining % 60).padStart(2, "0")}</time>
+        <time aria-label={`${Math.floor(remaining / 60)} minutes ${remaining % 60} seconds remaining`}>
+          {String(Math.floor(remaining / 60)).padStart(2, "0")}:
+          {String(remaining % 60).padStart(2, "0")}
+        </time>
       </header>
-      <main>
+      <div className="exam-body">
         <div className="exam-question">
           <div className="solver-meta">
             <span>{current.topicCode}</span>
-            <span><Bi en={current.skill} zh={current.skillZh} /></span>
+            <span>{current.skill}</span>
           </div>
-          <h1><Bi en={current.title} zh={current.titleZh} /></h1>
-          <p><Bi en={current.prompt} zh={current.promptZh} /></p>
-          <div className="answer-list">
+          <h1>{current.title}</h1>
+          <p>{current.prompt}</p>
+          <div className="answer-list" aria-label="Answer choices">
             {current.options.map((option, optionIndex) => (
               <button
                 type="button"
@@ -99,18 +130,19 @@ export function ExamRunner({
                 }
               >
                 <span>{String.fromCharCode(65 + optionIndex)}</span>
-                <Bi en={option} zh={current.optionsZh[optionIndex]} />
+                {option}
               </button>
             ))}
           </div>
         </div>
         <aside className="question-map">
-          <strong><Bi en="Question map" zh="題目地圖" /></strong>
+          <strong>Question map</strong>
           <div>
             {problems.map((problem, problemIndex) => (
               <button
                 type="button"
                 key={problem.slug}
+                aria-label={`Question ${problemIndex + 1}${answers[problem.slug] !== undefined ? ", answered" : ""}`}
                 onClick={() => setIndex(problemIndex)}
                 className={`${problemIndex === index ? "active" : ""} ${answers[problem.slug] !== undefined ? "answered" : ""}`}
               >
@@ -119,18 +151,31 @@ export function ExamRunner({
             ))}
           </div>
         </aside>
-      </main>
+      </div>
       <footer>
-        <button className="button button-ghost" type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-          ← <Bi en="Previous" zh="上一題" />
+        <button
+          className="button button-ghost"
+          type="button"
+          disabled={index === 0}
+          onClick={() => setIndex(index - 1)}
+        >
+          ← Previous
         </button>
         {index < problems.length - 1 ? (
-          <button className="button button-primary" type="button" onClick={() => setIndex(index + 1)}>
-            <Bi en="Next question" zh="下一題" /> →
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={() => setIndex(index + 1)}
+          >
+            Next question →
           </button>
         ) : (
-          <button className="button button-primary" type="button" onClick={() => setFinished(true)}>
-            <Bi en="Submit exam" zh="提交考試" /> →
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={() => setFinished(true)}
+          >
+            Submit exam →
           </button>
         )}
       </footer>

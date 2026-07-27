@@ -79,6 +79,10 @@ export type Lab = {
   stepsZh: string[];
   commands: string[];
   rules: LabRule[];
+  scenario: string;
+  challenge: string;
+  requirements: string[];
+  reflectionQuestions: string[];
 };
 
 export const certificationTracks = [
@@ -106,7 +110,7 @@ export const certificationTracks = [
     subtitle: "Expert",
     subtitleZh: "專家級",
     status: "planned",
-    description: "Prepare for expert-level design, deployment, operations, and troubleshooting.",
+    description: "A future expert track for design, deployment, operations, and troubleshooting practice.",
     descriptionZh: "準備專家級設計、部署、營運與故障排解。",
   },
 ];
@@ -150,12 +154,12 @@ const guideRows: GuideRow[] = [
     ["Private space", "私有地址空間", "RFC 1918 private ranges are 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16.", "RFC 1918 私有範圍為 10.0.0.0/8、172.16.0.0/12 及 192.168.0.0/16。"],
   ]],
   ["ipv6-wireless-virtualization-switching", "fundamentals", "1.8–1.13", "IPv6, Wireless & Switching Essentials", "IPv6、無線與交換基礎", "Build a compact model of IPv6 types, Wi-Fi principles, virtualization, and Layer 2 forwarding.", "建立 IPv6 類型、Wi-Fi 原理、虛擬化及第二層轉送的知識模型。", ["ipv6", "wireless", "virtualization", "switching"], [
-    ["IPv6 scope", "IPv6 範圍", "Every IPv6 interface has a link-local address; global unicast addresses can route beyond the local link.", "每個 IPv6 介面都有 link-local 地址；global unicast 地址可在本地鏈路以外路由。"],
-    ["Channel planning", "頻道規劃", "In 2.4 GHz Wi-Fi, channels 1, 6, and 11 are commonly used to avoid overlap.", "在 2.4 GHz Wi-Fi 中，常用 1、6、11 頻道以避免重疊。"],
+    ["IPv6 scope", "IPv6 範圍", "An IPv6-enabled interface normally configures a link-local address for communication on its local link; a global unicast address can be routed beyond that link.", "每個 IPv6 介面都有 link-local 地址；global unicast 地址可在本地鏈路以外路由。"],
+    ["Channel planning", "頻道規劃", "With 20 MHz channels in regulatory domains that permit channels 1 through 11, 2.4 GHz Wi-Fi commonly uses channels 1, 6, and 11 to avoid channel overlap.", "在 2.4 GHz Wi-Fi 中，常用 1、6、11 頻道以避免重疊。"],
     ["MAC learning", "MAC 學習", "A switch learns source MAC addresses and floods unknown unicast frames until the destination is known.", "交換器從來源 MAC 地址學習；目的地未知時會泛洪單播幀。"],
   ]],
   ["vlans-trunks-intervlan", "access", "2.1–2.2", "VLANs, Trunks & Inter-VLAN Routing", "VLAN、Trunk 與 VLAN 間路由", "Segment a switched network, carry multiple VLANs, and restore connectivity between broadcast domains.", "分割交換網絡、承載多個 VLAN，並恢復不同廣播網域之間的連通性。", ["vlan", "802.1q", "inter-vlan"], [
-    ["Access ports", "Access 埠", "An access port carries one data VLAN and sends ordinary Ethernet frames to its endpoint.", "Access 埠承載一個資料 VLAN，並向終端傳送一般乙太網幀。"],
+    ["Access ports", "Access 埠", "An access port assigns ordinary untagged endpoint traffic to one data VLAN. On Cisco switches, it can also advertise a separate voice VLAN to an attached IP phone.", "Access 埠承載一個資料 VLAN，並向終端傳送一般乙太網幀。"],
     ["802.1Q trunks", "802.1Q Trunk", "A trunk tags most VLANs with 802.1Q; native VLAN traffic is untagged by default.", "Trunk 以 802.1Q 標記大部分 VLAN；native VLAN 流量預設不加標籤。"],
     ["Layer 3 boundary", "第三層邊界", "Inter-VLAN traffic needs router subinterfaces or switched virtual interfaces on a Layer 3 switch.", "VLAN 之間的流量需要路由器子介面，或第三層交換器上的 SVI。"],
   ]],
@@ -170,7 +174,7 @@ const guideRows: GuideRow[] = [
     ["Edge safety", "邊緣安全", "PortFast speeds endpoint access; BPDU Guard disables a protected edge port that receives BPDUs.", "PortFast 加快終端接入；受保護的邊緣埠收到 BPDU 時，BPDU Guard 會將其停用。"],
   ]],
   ["wireless-architectures-device-access", "access", "2.6–2.9", "Wireless Architecture & Device Access", "無線架構與設備存取", "Trace centralized wireless traffic and choose secure network-device management methods.", "追蹤集中式無線流量，並選擇安全的網絡設備管理方式。", ["wlc", "capwap", "ssh", "aaa"], [
-    ["Centralized control", "集中控制", "Lightweight APs use CAPWAP to build control and data tunnels to a wireless LAN controller.", "輕量級 AP 使用 CAPWAP 建立到無線 LAN 控制器的控制及資料隧道。"],
+    ["Centralized control", "集中控制", "A lightweight AP uses CAPWAP for its control connection to a wireless LAN controller. Client data may be centrally tunneled or locally switched, depending on the design and AP mode.", "輕量級 AP 使用 CAPWAP 建立到無線 LAN 控制器的控制及資料隧道。"],
     ["Port purpose", "埠用途", "AP and controller connections may need access, trunk, or link aggregation based on the design.", "AP 與控制器連線會按設計需要使用 access、trunk 或鏈路聚合。"],
     ["Secure management", "安全管理", "SSH and HTTPS protect management traffic; Telnet and HTTP do not encrypt it.", "SSH 與 HTTPS 保護管理流量；Telnet 與 HTTP 不會加密管理流量。"],
   ]],
@@ -185,7 +189,7 @@ const guideRows: GuideRow[] = [
     ["Backup path", "備援路徑", "A floating static route uses a higher administrative distance than the preferred route.", "浮動靜態路由使用比首選路由更高的管理距離。"],
   ]],
   ["ospfv2-single-area", "connectivity", "3.4", "Single-Area OSPFv2", "單區域 OSPFv2", "Form neighbors, control router IDs, and understand broadcast and point-to-point behavior.", "建立鄰居、控制 router ID，並理解廣播與點對點行為。", ["ospf", "neighbor", "dr-bdr"], [
-    ["Neighbor requirements", "鄰居條件", "OSPF neighbors need matching area, timers, network type, and compatible authentication.", "OSPF 鄰居需要相同區域、計時器、網絡類型及相容驗證。"],
+    ["Neighbor requirements", "鄰居條件", "OSPF neighbors on a link must agree on parameters including area ID, hello/dead timers, and authentication. Network type and IP subnet design also affect adjacency behavior.", "OSPF 鄰居需要相同區域、計時器、網絡類型及相容驗證。"],
     ["Router ID", "Router ID", "A manually configured router ID takes precedence over loopback and physical interface addresses.", "手動設定的 router ID 優先於 loopback 及實體介面地址。"],
     ["DR and BDR", "DR 與 BDR", "Broadcast multiaccess segments elect a DR and BDR; point-to-point links do not.", "廣播多重存取網段會選出 DR 與 BDR；點對點連線則不會。"],
   ]],
@@ -202,7 +206,7 @@ const guideRows: GuideRow[] = [
   ["dhcp-dns-ntp", "services", "4.2–4.3, 4.6", "DHCP, DNS & NTP", "DHCP、DNS 與 NTP", "Connect addressing, naming, and time synchronization to reliable operations.", "把地址分配、名稱解析與時間同步連接到可靠網絡營運。", ["dhcp", "dns", "ntp"], [
     ["Address workflow", "地址流程", "DHCP commonly follows Discover, Offer, Request, and Acknowledgement for initial allocation.", "DHCP 初次分配地址時通常依序使用 Discover、Offer、Request 及 Acknowledgement。"],
     ["Relay", "中繼", "A DHCP relay forwards client broadcasts as unicast to a server on another subnet.", "DHCP relay 把用戶端廣播以單播轉送到另一子網的伺服器。"],
-    ["Accurate time", "準確時間", "NTP gives logs, certificates, and distributed troubleshooting a consistent timeline.", "NTP 為日誌、憑證及分散式故障排解提供一致時間線。"],
+    ["Accurate time", "準確時間", "NTP gives logs and distributed troubleshooting a consistent timeline, and accurate time supports time-dependent security validation.", "NTP 為日誌、憑證及分散式故障排解提供一致時間線。"],
   ]],
   ["snmp-syslog-qos", "services", "4.4–4.7", "SNMP, Syslog & QoS", "SNMP、Syslog 與 QoS", "Monitor state, centralize events, and describe traffic classification and treatment.", "監控狀態、集中事件，並說明流量分類與處理。", ["snmp", "syslog", "qos"], [
     ["Operational visibility", "營運可視性", "SNMP retrieves or receives device state; syslog records timestamped events by severity.", "SNMP 取得或接收設備狀態；syslog 按嚴重程度記錄帶時間戳的事件。"],
@@ -242,7 +246,7 @@ const guideRows: GuideRow[] = [
   ["sdn-architecture-apis", "automation", "6.3, 6.5", "SDN Architecture & REST APIs", "SDN 架構與 REST API", "Connect overlays, underlays, control and data planes, API direction, and REST operations.", "連接 overlay、underlay、控制與資料平面、API 方向及 REST 操作。", ["sdn", "rest", "api"], [
     ["Planes", "平面", "The control plane builds forwarding knowledge; the data plane uses it to forward packets.", "控制平面建立轉送知識；資料平面使用該知識轉送封包。"],
     ["API direction", "API 方向", "Northbound APIs serve applications; southbound APIs communicate with infrastructure.", "northbound API 服務應用程式；southbound API 與基礎設施通訊。"],
-    ["REST verbs", "REST 動詞", "GET reads, POST creates, PUT replaces, PATCH partially updates, and DELETE removes.", "GET 讀取、POST 建立、PUT 取代、PATCH 局部更新、DELETE 移除。"],
+    ["REST verbs", "REST 動詞", "GET retrieves a representation, POST submits data for resource-specific processing, PUT creates or replaces the state at a target URI, PATCH applies a partial modification, and DELETE requests removal.", "GET 讀取、POST 建立、PUT 取代、PATCH 局部更新、DELETE 移除。"],
   ]],
   ["ai-network-operations", "automation", "6.4", "AI in Network Operations", "網絡營運中的 AI", "Separate generative and predictive uses, then place engineering guardrails around AI.", "區分生成式與預測式用途，並為 AI 設置工程護欄。", ["ai", "machine-learning", "operations"], [
     ["Predictive AI", "預測式 AI", "Predictive models use historical telemetry to forecast anomalies, capacity, or failure risk.", "預測模型使用歷史遙測預測異常、容量或故障風險。"],
@@ -279,13 +283,22 @@ const difficultyMeta = [
   { difficulty: "Easy" as const, suffix: "concept", title: "Core concept", titleZh: "核心概念", skill: "Recall", skillZh: "記憶", xp: 10 },
   { difficulty: "Medium" as const, suffix: "troubleshoot", title: "Troubleshoot", titleZh: "故障排解", skill: "Analysis", skillZh: "分析", xp: 20 },
   { difficulty: "Hard" as const, suffix: "apply", title: "Apply", titleZh: "應用", skill: "Scenario", skillZh: "情境", xp: 30 },
+  { difficulty: "Medium" as const, suffix: "verify", title: "Verify", titleZh: "", skill: "Verification", skillZh: "", xp: 20 },
 ];
 
-export const problems: Problem[] = guides.flatMap((item, guideIndex) =>
-  difficultyMeta.map((meta, variantIndex) => {
-    const correct = item.facts[variantIndex].body;
-    const correctZh = item.facts[variantIndex].bodyZh;
-    const otherFacts = item.facts.filter((_, index) => index !== variantIndex);
+const generatedProblems = guides.flatMap((item, guideIndex) => {
+  const variants = item.domain === "connectivity"
+    ? [
+        ...difficultyMeta,
+        { difficulty: "Hard" as const, suffix: "diagnose", title: "Diagnose", titleZh: "", skill: "Troubleshooting", skillZh: "", xp: 30 },
+      ]
+    : difficultyMeta;
+
+  return variants.map((meta, variantIndex) => {
+    const factIndex = variantIndex % item.facts.length;
+    const correct = item.facts[factIndex].body;
+    const correctZh = item.facts[factIndex].bodyZh;
+    const otherFacts = item.facts.filter((_, index) => index !== factIndex);
     const distractors = otherFacts.map((fact) => fact.body);
     const distractorsZh = otherFacts.map((fact) => fact.bodyZh);
     const generic = `The ${item.title.toLowerCase()} decision is made only from the hostname and never from protocol state.`;
@@ -298,7 +311,7 @@ export const problems: Problem[] = guides.flatMap((item, guideIndex) =>
 
     return {
       slug: `${item.slug}-${meta.suffix}`,
-      number: guideIndex * 3 + variantIndex + 1,
+      number: 0,
       guideSlug: item.slug,
       domain: item.domain,
       topicCode: item.topicCode,
@@ -307,29 +320,37 @@ export const problems: Problem[] = guides.flatMap((item, guideIndex) =>
       difficulty: meta.difficulty,
       skill: meta.skill,
       skillZh: meta.skillZh,
-      prompt: `Focus on “${item.facts[variantIndex].heading}.” Which statement most accurately applies this idea?`,
-      promptZh: `聚焦「${item.facts[variantIndex].headingZh}」。哪項陳述最準確地應用這個概念？`,
+      prompt: `Which statement is technically correct for “${item.facts[factIndex].heading}”?`,
+      promptZh: "",
       options,
       optionsZh,
       answerIndex,
       explanation: `${correct} This is the key rule to retain. The linked guide shows how it connects to the wider topic.`,
       explanationZh: `${correctZh} 這是需要牢記的關鍵規則。連結指南會展示它與整個主題的關係。`,
       hints: [
-        `Open the ${item.title} guide and scan “${item.facts[variantIndex].heading}.”`,
+        `Review “${item.facts[factIndex].heading}” in the linked guide.`,
         "Eliminate any answer that uses absolute language without a protocol rule.",
         "Choose the statement that matches device behavior, not merely a keyword.",
       ],
       hintsZh: [
-        `開啟「${item.titleZh}」指南，查看「${item.facts[variantIndex].headingZh}」。`,
+        "",
         "先排除沒有協定依據、卻使用絕對字眼的答案。",
         "選擇符合設備實際行為的陳述，而非只包含關鍵字的答案。",
       ],
       xp: meta.xp,
     };
-  }),
-);
+  });
+});
 
-type LabSeed = Omit<Lab, "number">;
+export const problems: Problem[] = generatedProblems.map((problem, index) => ({
+  ...problem,
+  number: index + 1,
+}));
+
+type LabSeed = Omit<
+  Lab,
+  "number" | "scenario" | "challenge" | "requirements" | "reflectionQuestions"
+>;
 const labSeeds: LabSeed[] = [
   { slug: "subnet-a-branch-office", domain: "fundamentals", topicCode: "1.6", title: "Subnet a Branch Office", titleZh: "分割分公司子網", summary: "Create four efficient IPv4 subnets and verify end-to-end addressing.", summaryZh: "建立四個高效 IPv4 子網並驗證端到端定址。", duration: 35, difficulty: "Beginner", devices: ["2 Routers", "2 PCs"], xp: 60, guideSlug: "tcp-udp-ipv4-subnetting", objectives: ["Calculate /27 networks", "Configure router interfaces", "Verify local and remote reachability"], objectivesZh: ["計算 /27 網絡", "設定路由器介面", "驗證本地及遠端連通性"], steps: ["Calculate each network, host range, and broadcast address.", "Address routers and clients from the plan.", "Enable interfaces and add the minimum static routes.", "Ping between clients and capture verification output."], stepsZh: ["計算每個網絡、主機範圍及廣播地址。", "根據計劃設定路由器及用戶端地址。", "啟用介面並加入最少的靜態路由。", "在用戶端之間 ping 並擷取驗證輸出。"], commands: ["show ip interface brief", "show ip route", "ping 10.10.10.30"], rules: [{ label: "An interface is up/up", labelZh: "介面為 up/up", pattern: "up\\s+up" }, { label: "A /27 is present", labelZh: "存在 /27", pattern: "\\/27|255\\.255\\.255\\.224" }, { label: "Ping succeeds", labelZh: "Ping 成功", pattern: "Success rate is (80|100) percent|!!!!!" }] },
   { slug: "diagnose-an-ethernet-link", domain: "fundamentals", topicCode: "1.3–1.4", title: "Diagnose an Ethernet Link", titleZh: "診斷乙太網連線", summary: "Use interface state and counters to find a speed, duplex, or cabling fault.", summaryZh: "使用介面狀態及計數器找出速度、雙工或線纜故障。", duration: 30, difficulty: "Beginner", devices: ["2 Switches", "2 PCs"], xp: 50, guideSlug: "ethernet-cabling-interfaces", objectives: ["Read interface counters", "Identify a mismatch", "Verify a clean link"], objectivesZh: ["讀取介面計數器", "識別不匹配", "驗證連線正常"], steps: ["Introduce one intentional mismatch.", "Generate traffic.", "Inspect both sides with show interfaces.", "Correct the fault and confirm errors stop."], stepsZh: ["加入一個刻意的不匹配設定。", "產生流量。", "以 show interfaces 檢查兩端。", "修正故障並確認錯誤停止增加。"], commands: ["show interfaces gigabitEthernet 0/1", "show interfaces status"], rules: [{ label: "Interface is connected", labelZh: "介面已連接", pattern: "line protocol is up|connected" }, { label: "Duplex is visible", labelZh: "顯示雙工", pattern: "(Full|Half)-duplex|a-full|a-half" }, { label: "Counters are checked", labelZh: "已檢查計數器", pattern: "CRC|input errors|late collision" }] },
@@ -345,8 +366,171 @@ const labSeeds: LabSeed[] = [
   { slug: "ccna-branch-capstone", domain: "connectivity", topicCode: "1.0–6.0", title: "CCNA Branch Capstone", titleZh: "CCNA 分公司綜合實驗", summary: "Design, configure, secure, operate, and troubleshoot a small routed campus.", summaryZh: "設計、設定、保護、營運及排解一個小型路由園區網絡。", duration: 120, difficulty: "Advanced", devices: ["3 Routers", "3 Switches", "6 PCs", "2 Servers"], xp: 250, guideSlug: "routing-table-forwarding", objectives: ["Build an addressing plan", "Deploy VLANs, OSPF, services, and ACLs", "Prove requirements with evidence"], objectivesZh: ["建立定址計劃", "部署 VLAN、OSPF、服務及 ACL", "以證據證明需求"], steps: ["Turn the scenario into a design.", "Configure Layer 2 and routed connectivity.", "Deploy services, management, and policy.", "Break two items and troubleshoot from evidence."], stepsZh: ["把情境轉化為設計。", "設定第二層及路由連通性。", "部署服務、管理及政策。", "破壞兩個項目並根據證據排解。"], commands: ["show interfaces trunk", "show spanning-tree", "show ip ospf neighbor", "show ip route", "show access-lists"], rules: [{ label: "VLAN trunks are present", labelZh: "存在 VLAN trunk", pattern: "trunking|Vlans allowed" }, { label: "OSPF reaches FULL", labelZh: "OSPF 達到 FULL", pattern: "FULL\\/" }, { label: "Routes exist", labelZh: "存在路由", pattern: "Gateway of last resort|O\\s+\\d" }, { label: "A policy is present", labelZh: "存在政策", pattern: "permit|deny" }] },
 ];
 
+const labDetails: Record<
+  string,
+  Pick<Lab, "scenario" | "challenge" | "requirements" | "reflectionQuestions">
+> = {
+  "subnet-a-branch-office": {
+    scenario: "A branch has four LANs. Each LAN must support no more than 30 addressed interfaces, and the assigned block is 10.10.10.0/24.",
+    challenge: "Create four non-overlapping /27 subnets, assign valid host addresses, configure routing, and prove that hosts on different LANs can communicate.",
+    requirements: [
+      "Record the network address, usable host range, and broadcast address for each /27.",
+      "Do not assign a network or broadcast address to an interface.",
+      "Use the first usable address as the default gateway in each LAN.",
+    ],
+    reflectionQuestions: [
+      "Why does a /27 provide 30 usable IPv4 host addresses rather than 32?",
+      "Which evidence proves that a remote host is reachable through a router rather than only on the local LAN?",
+    ],
+  },
+  "diagnose-an-ethernet-link": {
+    scenario: "Two switches are connected, but users report intermittent loss and poor throughput after one side of the link was changed.",
+    challenge: "Use interface state, negotiated settings, and error counters to identify the fault, correct both ends, and verify that errors stop increasing.",
+    requirements: [
+      "Inspect both ends of the same physical link.",
+      "Record speed, duplex, CRC errors, input errors, and late collisions before changing the configuration.",
+      "Generate traffic after the fix and compare the counters again.",
+    ],
+    reflectionQuestions: [
+      "Why can a duplex mismatch leave a link up while application performance remains poor?",
+      "Which counter change would show that the fault is still present?",
+    ],
+  },
+  "build-a-vlan-campus": {
+    scenario: "A small office needs separate user and voice broadcast domains across two access switches, with Layer 3 communication provided by a router.",
+    challenge: "Create VLANs 10 and 20, carry them across an 802.1Q trunk, configure router subinterfaces, and verify same-VLAN and inter-VLAN traffic.",
+    requirements: [
+      "Use access ports for endpoints and an explicitly configured trunk between infrastructure devices.",
+      "Use the same native VLAN on both ends of the trunk.",
+      "Assign a unique IP subnet and default gateway to each VLAN.",
+    ],
+    reflectionQuestions: [
+      "Why can hosts in the same VLAN communicate without a router?",
+      "What symptom would a native VLAN mismatch create?",
+    ],
+  },
+  "harden-spanning-tree": {
+    scenario: "Three switches form a redundant triangle. The network must retain a backup path without allowing a Layer 2 forwarding loop.",
+    challenge: "Select the intended root bridge, verify port roles, and protect endpoint-facing ports with PortFast and BPDU Guard.",
+    requirements: [
+      "Make SW1 the primary root and SW2 the secondary root for the tested VLAN.",
+      "Apply PortFast only to ports that connect to end devices.",
+      "Verify that one redundant path is non-forwarding while all switches can reach the root.",
+    ],
+    reflectionQuestions: [
+      "Why must a redundant Layer 2 topology block at least one path?",
+      "Why is PortFast unsafe on an ordinary switch-to-switch link?",
+    ],
+  },
+  "static-routing-rescue": {
+    scenario: "Three routers connect two user LANs. No dynamic routing protocol is permitted, and a slower backup link must be used only after the preferred path fails.",
+    challenge: "Install the minimum IPv4 and IPv6 static routes, add a floating backup route, and prove deterministic failover.",
+    requirements: [
+      "Use a more specific route when a destination prefix is known.",
+      "Give the floating route a higher administrative distance than the preferred route.",
+      "Verify the route table before and after disabling the preferred link.",
+    ],
+    reflectionQuestions: [
+      "Why does a floating static route remain absent from the routing table while the preferred route is available?",
+      "What additional lookup is required by a next-hop-only static route?",
+    ],
+  },
+  "form-ospf-neighbors": {
+    scenario: "Three routers should form one OSPF area, but an intentional parameter mismatch prevents one adjacency from reaching FULL.",
+    challenge: "Establish stable single-area OSPFv2 adjacencies, advertise the required LANs, and verify learned routes and end-to-end reachability.",
+    requirements: [
+      "Assign an explicit, unique router ID to each router.",
+      "Place all participating interfaces in area 0.",
+      "Compare area, hello/dead timers, authentication, and subnet parameters on the failed adjacency.",
+    ],
+    reflectionQuestions: [
+      "Why does a router ID need to be unique inside the OSPF routing domain?",
+      "Which neighbor state or log message best narrows the remaining fault?",
+    ],
+  },
+  "deliver-dhcp-and-nat": {
+    scenario: "Branch clients need addresses from a central DHCP server and shared IPv4 Internet access through one edge address.",
+    challenge: "Configure DHCP allocation and relay, mark NAT inside/outside interfaces, configure PAT, and prove both leasing and translation.",
+    requirements: [
+      "Exclude infrastructure addresses from the DHCP pool.",
+      "Configure the relay on the client-facing Layer 3 interface when the server is remote.",
+      "Match only the intended inside subnet in the NAT rule.",
+    ],
+    reflectionQuestions: [
+      "Why can a DHCP client broadcast not cross a router without relay?",
+      "Which fields let PAT distinguish simultaneous flows that share one global address?",
+    ],
+  },
+  "operate-with-ssh-ntp-syslog": {
+    scenario: "An operations team needs encrypted remote access, consistent device time, and centralized event records.",
+    challenge: "Enable SSH-only management, synchronize time with NTP, send timestamped syslog messages to a server, and verify each service.",
+    requirements: [
+      "Use a local privileged account and SSH version 2 on the assumed IOS/IOS XE lab image.",
+      "Disable inbound Telnet on the VTY lines.",
+      "Generate a harmless interface event and confirm that the syslog server receives it with a credible timestamp.",
+    ],
+    reflectionQuestions: [
+      "Why do synchronized clocks matter when comparing events from several devices?",
+      "Why is Telnet unsuitable for production management traffic?",
+    ],
+  },
+  "filter-traffic-with-acls": {
+    scenario: "User VLAN 10 may reach one TCP service on a server VLAN but must not reach other server addresses. Management traffic must remain available.",
+    challenge: "Translate the policy into an ordered extended IPv4 ACL, apply it in the correct direction, and prove permitted and denied outcomes with counters.",
+    requirements: [
+      "Place specific permit statements before broader deny statements.",
+      "Account for the implicit deny at the end of every ACL.",
+      "Test both traffic that should pass and traffic that should fail.",
+    ],
+    reflectionQuestions: [
+      "Why can a technically correct ACL still fail when applied to the wrong interface direction?",
+      "Which counter evidence proves that the intended entry matched?",
+    ],
+  },
+  "secure-the-access-layer": {
+    scenario: "An access switch serves user devices and one trusted DHCP uplink. Rogue DHCP replies and forged ARP messages must be blocked.",
+    challenge: "Define the trust boundary, enable DHCP snooping and Dynamic ARP Inspection, and add appropriate endpoint port security.",
+    requirements: [
+      "Trust only the infrastructure-facing port that legitimately receives DHCP server replies.",
+      "Enable DHCP snooping for the tested VLAN before relying on its binding table.",
+      "Apply edge protections only after identifying endpoint-facing ports.",
+    ],
+    reflectionQuestions: [
+      "Why is an uplink trust decision different from trusting every access port?",
+      "What data does Dynamic ARP Inspection use to validate an untrusted ARP message?",
+    ],
+  },
+  "read-a-network-api": {
+    scenario: "A controller exposes interface state through a REST API. You must read an interface safely and prepare a limited description update.",
+    challenge: "Identify the resource and HTTP method, interpret the response status and JSON body, then draft a PATCH that changes only the description.",
+    requirements: [
+      "Do not place credentials or tokens in the evidence field.",
+      "Treat a 2xx response as successful only after validating the returned data.",
+      "Preserve fields that the requested partial update does not intend to change.",
+    ],
+    reflectionQuestions: [
+      "Why is PATCH more appropriate than PUT for this narrowly scoped update?",
+      "Which JSON value proves the interface is operationally up?",
+    ],
+  },
+  "ccna-branch-capstone": {
+    scenario: "A new branch requires segmented users, redundant switching, routed connectivity, address services, secure management, and controlled server access.",
+    challenge: "Design, implement, secure, and troubleshoot the branch as one documented system, then prove every requirement with command evidence.",
+    requirements: [
+      "Document the addressing, VLAN, routing, management, and security plan before configuration.",
+      "Use OSPF only on the intended routed links and advertise only required networks.",
+      "Collect evidence for Layer 2 state, routing, services, security policy, and end-to-end traffic.",
+    ],
+    reflectionQuestions: [
+      "Which failure would you isolate first if local VLAN traffic works but remote traffic fails?",
+      "What evidence demonstrates that the final network meets the design rather than merely passing one ping?",
+    ],
+  },
+};
+
 export const labs: Lab[] = labSeeds.map((item, index) => ({
   ...item,
+  ...labDetails[item.slug],
   number: `LAB ${String(index + 1).padStart(2, "0")}`,
 }));
 

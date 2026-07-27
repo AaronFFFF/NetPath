@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bi } from "@/components/Bi";
 import { ProblemFilters } from "@/components/ProblemFilters";
 import { domains, problems } from "@/lib/catalog";
+import { loadPublishedCatalog } from "@/lib/public-content";
 
 export const metadata: Metadata = {
   title: "Networking problems",
@@ -9,7 +10,15 @@ export const metadata: Metadata = {
     "Solve classified CCNA networking problems with progressive hints and instant linked learning.",
 };
 
-export default function ProblemsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ProblemsPage() {
+  const visibleProblems = await loadPublishedCatalog("problem", problems);
+  const difficultyCounts = {
+    Easy: visibleProblems.filter((problem) => problem.difficulty === "Easy").length,
+    Medium: visibleProblems.filter((problem) => problem.difficulty === "Medium").length,
+    Hard: visibleProblems.filter((problem) => problem.difficulty === "Hard").length,
+  };
   return (
     <main className="page-shell problems-page">
       <section className="page-hero compact">
@@ -24,12 +33,12 @@ export default function ProblemsPage() {
           </p>
         </div>
         <div className="problem-stats">
-          <div><strong>24</strong><span><Bi en="Easy" zh="簡單" /></span></div>
-          <div><strong>24</strong><span><Bi en="Medium" zh="中等" /></span></div>
-          <div><strong>24</strong><span><Bi en="Hard" zh="困難" /></span></div>
+          <div><strong>{difficultyCounts.Easy}</strong><span><Bi en="Easy" zh="簡單" /></span></div>
+          <div><strong>{difficultyCounts.Medium}</strong><span><Bi en="Medium" zh="中等" /></span></div>
+          <div><strong>{difficultyCounts.Hard}</strong><span><Bi en="Hard" zh="困難" /></span></div>
         </div>
       </section>
-      <ProblemFilters problems={problems} domains={domains} />
+      <ProblemFilters problems={visibleProblems} domains={domains} />
     </main>
   );
 }

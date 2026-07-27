@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { chatGPTSignInPath, getChatGPTUser } from "@/app/chatgpt-auth";
 import { Bi } from "./Bi";
-import { LanguageToggle } from "./LanguageToggle";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const user = await getChatGPTUser();
@@ -38,7 +37,6 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </nav>
           <div className="nav-actions">
-            <LanguageToggle />
             {user ? (
               <Link href="/dashboard" className="profile-chip" title={user.email}>
                 <span>{user.displayName.slice(0, 1).toUpperCase()}</span>

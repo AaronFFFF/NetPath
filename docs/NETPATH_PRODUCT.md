@@ -6,7 +6,9 @@ This document is the primary reference for all future NetPath webpage and produc
 
 ## 1. Product Vision
 
-NetPath is a bilingual (English and Traditional Chinese) networking education platform inspired by the clarity and practice loop of LeetCode, without copying its branding or trade dress.
+NetPath is an English networking education platform inspired by the clarity and practice loop of LeetCode, without copying its branding or trade dress.
+
+Traditional Chinese is out of scope. Do not display, translate, review, or maintain Chinese content unless the owner explicitly reactivates it.
 
 The long-term platform covers:
 
@@ -25,13 +27,14 @@ NetPath must let users learn, study, practise, build labs, prepare for exams, an
 
 The first release is a complete CCNA 200-301 v1.1 MVP:
 
-- 24 bilingual guides across all six domains.
-- 72 classified problems: three difficulty variants per guide.
+- 24 English guides across all six domains.
+- 58 plain-English vocabulary definitions for complete beginners.
+- 100 classified problems spanning recall, analysis, configuration, verification, and troubleshooting.
 - 12 Packet Tracer or real-device labs.
 - 3 timed mock exams.
 - Public browsing with optional ChatGPT sign-in.
-- Cloud-saved progress, submissions, XP, streaks, bookmarks, and rankings.
-- A protected bilingual content editor with draft, review, publish, unpublish, and revision history.
+- Cloud-saved progress, submissions, exam attempts, XP, and rankings.
+- A protected English content editor with draft, review, publish, unpublish, and revision history.
 - Free access; no payment or subscription system in v1.
 
 CCNA domain weighting:
@@ -73,7 +76,7 @@ Every problem must include:
 - Prerequisite guide.
 - Progressive hints.
 - Immediate explanation after submission.
-- A visible “Learn this topic” panel that opens the exact bilingual guide.
+- A visible “Learn this topic” panel that opens the exact guide.
 - A clear route back to the challenge after studying.
 
 A wrong answer is a learning signal, not a dead end.
@@ -93,7 +96,7 @@ Every guide must use this learning sequence:
 9. **Next action**: linked problems and labs.
 10. **Sources and review date**: authoritative references used to validate the material.
 
-English and Traditional Chinese versions must have content parity. Do not publish a guide when one language is incomplete.
+Publish only technically reviewed English content. Chinese content remains unpublished and out of scope.
 
 ### 3.4 Correctness over volume
 
@@ -142,7 +145,8 @@ Primary routes:
 | --- | --- |
 | `/` | Product overview, study loop, tracks, blueprint, featured challenges |
 | `/learn` | Certification tracks and CCNA curriculum |
-| `/learn/[slug]` | Full beginner-first bilingual guide |
+| `/learn/glossary` | Searchable plain-English networking vocabulary |
+| `/learn/[slug]` | Full beginner-first English guide |
 | `/problems` | Searchable and filterable classified problem set |
 | `/problems/[slug]` | Focused answer workspace with immediate guide access |
 | `/labs` | Lab library with device, topic, difficulty, and duration filters |
@@ -164,7 +168,7 @@ Authentication:
 Persistence:
 
 - Cloudflare D1 stores profiles, roles, progress, submissions, attempts, content, and revisions.
-- Browser storage is only for device-local preferences such as language.
+- Browser storage is reserved for non-authoritative device-local preferences.
 - R2 is not required in v1 because learners paste text evidence instead of uploading files.
 
 ## 6. Content Taxonomy
@@ -180,7 +184,7 @@ All learning and challenge content uses shared metadata:
 - `skillType`: recall, calculation, analysis, configuration, troubleshooting, design, or scenario.
 - `prerequisites`: linked guide IDs.
 - `guideSlug`: primary explanation for a problem or lab.
-- `locale`: English or Traditional Chinese.
+- `locale`: English for the active product.
 - `status`: draft, review, published, or archived.
 - `sources`: authoritative references and review date.
 
@@ -252,17 +256,17 @@ Question selection follows the current blueprint weights. Results show:
 - Weak objectives.
 - Recommended guides, problems, and labs.
 
-Competition includes XP, streaks, badges, weekly challenges, and rankings. It must not reward repeated low-value guessing. Server-side scoring should prevent duplicate XP farming.
+Competition begins with one-time mastery XP and rankings. Streaks, badges, and weekly challenges are later features and must not reward repeated low-value guessing. Server-side scoring should prevent duplicate XP farming.
 
 ## 10. Editorial Workflow
 
 The editor supports:
 
-1. Create bilingual draft.
-2. Validate required fields, taxonomy, links, and both locales.
+1. Create an English draft.
+2. Validate required fields, taxonomy, and links.
 3. Preview learner-facing layout.
 4. Submit for review.
-5. Reviewer checks technical accuracy, pedagogy, language parity, and sources.
+5. Reviewer checks technical accuracy, pedagogy, wording, and sources.
 6. Publish or return with notes.
 7. Keep an immutable revision snapshot.
 8. Unpublish or archive without deleting history.
@@ -277,7 +281,7 @@ Core D1 tables:
 - `progress`: user, item type, item slug, status, score, timestamps.
 - `submissions`: user, item, answer or evidence, result, score, timestamp.
 - `exam_attempts`: user, exam, answers, score, domain results, timing.
-- `content_items`: type, track, slug, status, taxonomy, bilingual fields, payload, audit fields.
+- `content_items`: type, track, slug, status, taxonomy, English fields, payload, audit fields.
 - `content_revisions`: content ID, revision number, snapshot, author, timestamp.
 
 All user-owned write endpoints require a signed-in server identity. All editorial endpoints also require an editorial role.
@@ -289,10 +293,10 @@ changed. Do not run the complete test suite or production build after every
 edit. Run the full checklist only when a stable milestone is being prepared for
 release.
 
-Current release gate: production publishing remains disabled while npm reports
-unresolved high-severity runtime advisories inherited through Next.js
-dependencies. Do not use `npm audit fix --force`; reassess a compatible patched
-runtime or explicitly tested dependency overrides before deployment.
+The production dependency graph must report no known vulnerabilities before a
+deployment. Keep security overrides narrow, use patched versions from upstream
+advisories, and verify the build after dependency changes. Do not use
+`npm audit fix --force`.
 
 Before every production release:
 
@@ -301,7 +305,6 @@ Before every production release:
 - Verify the database migration.
 - Test anonymous browsing.
 - Test sign-in-required routes.
-- Test English and Traditional Chinese switching.
 - Test problem search and every filter.
 - Test a correct and incorrect problem submission.
 - Test all progressive hints and guide links.

@@ -24,8 +24,7 @@ export function LabVerifier({ lab }: { lab: Lab }) {
         body: JSON.stringify({
           itemType: "lab",
           itemSlug: lab.slug,
-          status: "mastered",
-          score: 100,
+          evidence: output,
         }),
       }).catch(() => undefined);
     }

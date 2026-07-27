@@ -117,7 +117,7 @@ export async function GET() {
       .limit(250);
     return Response.json({ items });
   } catch {
-    return Response.json({ items: [] });
+    return Response.json({ error: "Content storage is unavailable" }, { status: 503 });
   }
 }
 
@@ -130,10 +130,10 @@ export async function POST(request: Request) {
     const db = getDb();
     if (payload.action === "import-starter") {
       const items = starterItems(editor.user.email);
-      for (let index = 0; index < items.length; index += 20) {
+      for (let index = 0; index < items.length; index += 6) {
         await db
           .insert(contentItems)
-          .values(items.slice(index, index + 20))
+          .values(items.slice(index, index + 6))
           .onConflictDoNothing();
       }
       return Response.json({ imported: items.length });
@@ -143,11 +143,9 @@ export async function POST(request: Request) {
       const kind = String(payload.kind ?? "");
       const slug = String(payload.slug ?? "").trim();
       const titleEn = String(payload.titleEn ?? "").trim();
-      const titleZh = String(payload.titleZh ?? "").trim();
       const summaryEn = String(payload.summaryEn ?? "").trim();
-      const summaryZh = String(payload.summaryZh ?? "").trim();
-      if (!["guide", "problem", "lab", "exam"].includes(kind) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !titleEn || !titleZh || !summaryEn || !summaryZh) {
-        return Response.json({ error: "Complete both languages and use a valid slug." }, { status: 400 });
+      if (!["guide", "problem", "lab", "exam"].includes(kind) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !titleEn || !summaryEn) {
+        return Response.json({ error: "Complete the English fields and use a valid slug." }, { status: 400 });
       }
       const id = `custom:${kind}:${slug}`;
       await db
@@ -157,11 +155,11 @@ export async function POST(request: Request) {
           kind: kind as "guide" | "problem" | "lab" | "exam",
           slug,
           titleEn,
-          titleZh,
+          titleZh: "",
           summaryEn,
-          summaryZh,
+          summaryZh: "",
           status: "draft",
-          payloadJson: JSON.stringify({ titleEn, titleZh, summaryEn, summaryZh }),
+          payloadJson: JSON.stringify({ title: titleEn, summary: summaryEn }),
           createdBy: editor.user.email,
           updatedBy: editor.user.email,
         })
@@ -169,9 +167,7 @@ export async function POST(request: Request) {
           target: contentItems.id,
           set: {
             titleEn,
-            titleZh,
             summaryEn,
-            summaryZh,
             updatedBy: editor.user.email,
             updatedAt: new Date().toISOString(),
           },
@@ -197,6 +193,12 @@ export async function PATCH(request: Request) {
   }
   if (status === "published" && editor.role === "editor") {
     return Response.json({ error: "Reviewer or owner approval required" }, { status: 403 });
+  }
+  if (status === "published" && id.startsWith("custom:")) {
+    return Response.json(
+      { error: "Custom drafts need complete structured lesson content before publishing." },
+      { status: 400 },
+    );
   }
   try {
     await getDb()

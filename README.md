@@ -1,6 +1,6 @@
 # NetPath
 
-NetPath is a bilingual networking learning platform built around a simple loop:
+NetPath is an English networking learning platform built around a simple loop:
 learn the concept, solve focused problems, verify hands-on labs, and test exam
 readiness. The current development milestone covers CCNA 200-301 v1.1; the
 content model is designed to extend to CCNP and CCIE.
@@ -13,12 +13,13 @@ future webpage work. Read it before making product or interface changes.
 
 ## Current development scope
 
-- 24 English and Traditional Chinese beginner guides across six CCNA domains.
-- 72 classified problems with hints, explanations, and exact guide links.
+- 24 English beginner guides across six CCNA domains.
+- 58 plain-English networking vocabulary definitions for new learners.
+- 100 classified problems with hints, explanations, and exact guide links.
 - 12 external Packet Tracer, CML, or real-device labs with pasted-output checks.
 - 3 timed mock exams.
 - Public learning content and optional ChatGPT sign-in for saved progress.
-- D1-backed users, progress, submissions, exams, and bilingual editorial content.
+- D1-backed users, progress, submissions, exams, and English editorial content.
 - Draft, review, publish, archive, and revision workflow for editors.
 
 This repository is currently development-first. Do not publish a production
@@ -39,6 +40,9 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
+
+After a production build, `npm start` runs the Cloudflare-compatible output
+locally through Wrangler.
 
 Useful targeted commands:
 

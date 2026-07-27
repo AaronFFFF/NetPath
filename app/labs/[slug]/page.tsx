@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
+import { LabTopology } from "@/components/LabTopology";
 import { LabVerifier } from "@/components/LabVerifier";
-import { getGuide, getLab, labs } from "@/lib/catalog";
+import { getLab, labs } from "@/lib/catalog";
+import { guides } from "@/lib/catalog";
+import { loadPublishedItem } from "@/lib/public-content";
 
 export function generateStaticParams() {
   return labs.map((lab) => ({ slug: lab.slug }));
 }
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -24,9 +29,9 @@ export default async function LabPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const lab = getLab(slug);
+  const lab = await loadPublishedItem("lab", slug, labs);
   if (!lab) notFound();
-  const guide = getGuide(lab.guideSlug);
+  const guide = await loadPublishedItem("guide", lab.guideSlug, guides);
 
   return (
     <main className="lab-workspace">
@@ -68,6 +73,25 @@ export default async function LabPage({
         </aside>
 
         <article className="lab-instructions">
+          <section className="lab-brief">
+            <span className="kicker">LAB QUESTION</span>
+            <h2>What must you build and prove?</h2>
+            <div className="lab-scenario">
+              <strong>Scenario</strong>
+              <p>{lab.scenario}</p>
+            </div>
+            <div className="lab-challenge">
+              <strong>Your challenge</strong>
+              <p>{lab.challenge}</p>
+            </div>
+            <h3>Technical requirements</h3>
+            <ul className="lab-requirements">
+              {lab.requirements.map((requirement) => (
+                <li key={requirement}>{requirement}</li>
+              ))}
+            </ul>
+          </section>
+
           <section>
             <span className="kicker"><Bi en="OBJECTIVES" zh="目標" /></span>
             <h2><Bi en="What you will prove" zh="你將證明甚麼" /></h2>
@@ -81,13 +105,7 @@ export default async function LabPage({
           <section>
             <span className="kicker"><Bi en="TOPOLOGY" zh="拓撲" /></span>
             <h2><Bi en="Build the path before the configuration" zh="設定前先建立路徑" /></h2>
-            <div className="topology-board">
-              <div className="topology-line a" /><div className="topology-line b" />
-              <span className="topology-node pc">PC-A<small>CLIENT</small></span>
-              <span className="topology-node sw">SW1<small>ACCESS</small></span>
-              <span className="topology-node r">R1<small>EDGE</small></span>
-              <span className="topology-node srv">SRV1<small>SERVICE</small></span>
-            </div>
+            <LabTopology slug={lab.slug} title={lab.title} />
           </section>
 
           <section>
@@ -107,6 +125,19 @@ export default async function LabPage({
           </section>
 
           <LabVerifier lab={lab} />
+
+          <section>
+            <span className="kicker">REFLECT AND EXPLAIN</span>
+            <h2>Show that you understand the result</h2>
+            <div className="checkpoint-list">
+              {lab.reflectionQuestions.map((question, index) => (
+                <div key={question}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <p>{question}</p>
+                </div>
+              ))}
+            </div>
+          </section>
         </article>
       </div>
     </main>
