@@ -4002,55 +4002,68 @@ body {
   background-size: 30px 30px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  height: 360px;
-  overflow: hidden;
-  position: relative;
+  overflow-x: auto;
+  padding: 12px;
 }
 
-.lab-topology-link {
-  background: #3a685b;
-  height: 2px;
-  position: absolute;
-  transform-origin: left center;
-  z-index: 1;
+.lab-topology:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
 }
 
-.lab-topology-link i {
-  background: #07110e;
-  color: var(--cyan);
+.lab-topology-svg {
+  display: block;
+  min-width: 760px;
+  width: 100%;
+}
+
+.lab-topology-links line {
+  stroke: #4e8a78;
+  stroke-linecap: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.lab-topology-nodes rect {
+  fill: #10231d;
+  stroke: #4e8a78;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.lab-topology-nodes circle {
+  fill: var(--mint);
+}
+
+.lab-topology-nodes text,
+.lab-topology-labels text {
   font-family: var(--font-geist-mono);
-  font-size: 12px;
-  font-style: normal;
-  left: 50%;
-  padding: 2px 6px;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
+  text-anchor: middle;
 }
 
-.lab-topology-node {
-  background: #10231d;
-  border: 1px solid #3e6b5e;
-  border-radius: 7px;
-  display: grid;
-  min-width: 94px;
-  padding: 10px 12px;
-  position: absolute;
-  text-align: center;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-}
-
-.lab-topology-node strong {
+.lab-topology-node-label {
+  fill: #edf8f4;
   font-family: var(--font-geist-mono);
-  font-size: 14px;
+  font-size: 20px;
+  font-weight: 700;
 }
 
-.lab-topology-node small {
-  color: var(--mint);
-  font-size: 12px;
-  margin-top: 3px;
+.lab-topology-node-role {
+  fill: var(--mint);
+  font-size: 17px;
+}
+
+.lab-topology-labels rect {
+  fill: #07110e;
+  stroke: #315c50;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.lab-topology-labels text {
+  dominant-baseline: middle;
+  fill: var(--cyan);
+  font-size: 17px;
 }
 
 .glossary-page {
@@ -4261,22 +4274,7 @@ body {
   }
 
   .lab-topology {
-    height: 420px;
-    overflow-x: auto;
-  }
-
-  .lab-topology-node {
-    min-width: 76px;
     padding: 8px;
-  }
-
-  .lab-topology-node strong {
-    font-size: 12px;
-  }
-
-  .lab-topology-node small,
-  .lab-topology-link i {
-    font-size: 10px;
   }
 
   .answer-list button {

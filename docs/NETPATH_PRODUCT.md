@@ -232,6 +232,10 @@ Each lab includes:
 - Rule-based verification.
 - Reflection and troubleshooting questions.
 
+Topology diagrams use one shared SVG coordinate system. Cables are drawn behind
+device bodies so every visible endpoint meets a device edge, and all device and
+link labels must remain inside bounded shapes at desktop and mobile sizes.
+
 Verification:
 
 - Users paste `show`, `ping`, `traceroute`, or API output.

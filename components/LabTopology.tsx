@@ -17,6 +17,13 @@ type Topology = {
   links: Link[];
 };
 
+const VIEWBOX_WIDTH = 1000;
+const VIEWBOX_HEIGHT = 420;
+const NODE_WIDTH = 150;
+const NODE_HEIGHT = 72;
+const X_PADDING = 110;
+const Y_PADDING = 42;
+
 const topologies: Record<string, Topology> = {
   "subnet-a-branch-office": {
     nodes: [
@@ -211,43 +218,85 @@ function defaultTopology(): Topology {
 
 export function LabTopology({ slug, title }: { slug: string; title: string }) {
   const topology = topologies[slug] ?? defaultTopology();
-  const nodes = new Map(topology.nodes.map((node) => [node.id, node]));
+  const plottedNodes = topology.nodes.map((node) => ({
+    ...node,
+    x: X_PADDING + (node.x / 100) * (VIEWBOX_WIDTH - X_PADDING * 2),
+    y: Y_PADDING + (node.y / 100) * (VIEWBOX_HEIGHT - Y_PADDING * 2),
+  }));
+  const nodes = new Map(plottedNodes.map((node) => [node.id, node]));
 
   return (
-    <div className="lab-topology" role="img" aria-label={`${title} logical topology`}>
-      {topology.links.map((link) => {
-        const from = nodes.get(link.from);
-        const to = nodes.get(link.to);
-        if (!from || !to) return null;
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        const length = Math.sqrt(dx * dx + dy * dy);
-        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-        return (
-          <span
-            className="lab-topology-link"
-            key={`${link.from}-${link.to}`}
-            style={{
-              left: `${from.x}%`,
-              top: `${from.y}%`,
-              width: `${length}%`,
-              transform: `rotate(${angle}deg)`,
-            }}
-          >
-            {link.label && <i>{link.label}</i>}
-          </span>
-        );
-      })}
-      {topology.nodes.map((node) => (
-        <span
-          className="lab-topology-node"
-          key={node.id}
-          style={{ left: `${node.x}%`, top: `${node.y}%` }}
-        >
-          <strong>{node.label}</strong>
-          <small>{node.role}</small>
-        </span>
-      ))}
+    <div
+      className="lab-topology"
+      role="region"
+      aria-label={`${title} topology diagram`}
+      tabIndex={0}
+    >
+      <svg
+        className="lab-topology-svg"
+        viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
+        role="img"
+        aria-label={`${title} logical topology`}
+      >
+        <g className="lab-topology-links">
+          {topology.links.map((link) => {
+            const from = nodes.get(link.from);
+            const to = nodes.get(link.to);
+            if (!from || !to) return null;
+            return (
+              <line
+                key={`${link.from}-${link.to}`}
+                x1={from.x}
+                y1={from.y}
+                x2={to.x}
+                y2={to.y}
+              />
+            );
+          })}
+        </g>
+
+        <g className="lab-topology-nodes">
+          {plottedNodes.map((node) => (
+            <g key={node.id} transform={`translate(${node.x} ${node.y})`}>
+              <rect
+                x={-NODE_WIDTH / 2}
+                y={-NODE_HEIGHT / 2}
+                width={NODE_WIDTH}
+                height={NODE_HEIGHT}
+                rx="9"
+              />
+              <circle cx={-NODE_WIDTH / 2 + 15} cy={-NODE_HEIGHT / 2 + 15} r="4" />
+              <text className="lab-topology-node-label" y="-7">
+                {node.label}
+              </text>
+              <text className="lab-topology-node-role" y="18">
+                {node.role}
+              </text>
+            </g>
+          ))}
+        </g>
+
+        <g className="lab-topology-labels">
+          {topology.links.map((link) => {
+            if (!link.label) return null;
+            const from = nodes.get(link.from);
+            const to = nodes.get(link.to);
+            if (!from || !to) return null;
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            const length = Math.hypot(dx, dy) || 1;
+            const x = (from.x + to.x) / 2 - (dy / length) * 40;
+            const y = (from.y + to.y) / 2 + (dx / length) * 40;
+            const width = Math.max(78, link.label.length * 11 + 32);
+            return (
+              <g key={`${link.from}-${link.to}-label`} transform={`translate(${x} ${y})`}>
+                <rect x={-width / 2} y="-14" width={width} height="28" rx="14" />
+                <text>{link.label}</text>
+              </g>
+            );
+          })}
+        </g>
+      </svg>
     </div>
   );
 }
